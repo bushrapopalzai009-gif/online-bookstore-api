@@ -12,7 +12,6 @@ app.use((req, res, next) => {
   console.log(`${req.method} ${req.originalUrl} ${new Date().toISOString()}`);
   next();
 });
-app.get('/', (req, res) => res.status(200).json({ message: 'Online Bookstore API', docs: '/api/books' }));
 app.use('/api/books', booksRouter);
 app.use((req, res) => res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` }));
 app.use((err, req, res, next) => {

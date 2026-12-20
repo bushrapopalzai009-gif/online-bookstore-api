@@ -1,43 +1,45 @@
 const API = '/api/books';
 let state = { page: 1, limit: 9, author: '', genre: '', totalPages: 1, editId: null };
 
-// ── DOM refs ──────────────────────────────────────────────────────────────────
-const grid        = document.getElementById('booksGrid');
-const totalEl     = document.getElementById('statTotal');
-const inStockEl   = document.getElementById('statInStock');
-const paginationEl= document.getElementById('pagination');
-const modal       = document.getElementById('bookModal');
-const modalTitle  = document.getElementById('modalTitle');
-const form        = document.getElementById('bookForm');
-const toast       = document.getElementById('toast');
+const grid       = document.getElementById('booksGrid');
+const statTotal  = document.getElementById('statTotal');
+const statIn     = document.getElementById('statInStock');
+const statOut    = document.getElementById('statOutStock');
+const pagEl      = document.getElementById('pagination');
+const overlay    = document.getElementById('overlay');
+const modalTitle = document.getElementById('modalTitle');
+const form       = document.getElementById('bookForm');
+const toastEl    = document.getElementById('toast');
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 let toastTimer;
 function showToast(msg, type = 'success') {
-  toast.textContent = msg;
-  toast.className = `toast ${type} show`;
+  toastEl.textContent = msg;
+  toastEl.className = `toast toast-${type} show`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
 }
 
 // ── Modal ─────────────────────────────────────────────────────────────────────
 function openModal(book = null) {
   state.editId = book ? book._id : null;
-  modalTitle.textContent = book ? 'Edit Book' : 'Add New Book';
-  form.title.value        = book?.title        ?? '';
-  form.author.value       = book?.author       ?? '';
-  form.genre.value        = book?.genre        ?? '';
-  form.price.value        = book?.price        ?? '';
-  form.publishedDate.value= book?.publishedDate ? book.publishedDate.slice(0,10) : '';
-  form.inStock.value      = book ? String(book.inStock) : 'true';
-  modal.classList.add('active');
+  modalTitle.textContent   = book ? 'Edit Book' : 'Add New Book';
+  form.title.value         = book?.title ?? '';
+  form.author.value        = book?.author ?? '';
+  form.genre.value         = book?.genre ?? '';
+  form.price.value         = book?.price ?? '';
+  form.publishedDate.value = book?.publishedDate ? book.publishedDate.slice(0, 10) : '';
+  form.inStock.value       = book ? String(book.inStock) : 'true';
+  overlay.classList.add('open');
 }
 
-function closeModal() { modal.classList.remove('active'); }
+function closeModal() { overlay.classList.remove('open'); }
 
-// ── Fetch helpers ─────────────────────────────────────────────────────────────
-async function apiFetch(url, options = {}) {
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
+overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+// ── API helper ────────────────────────────────────────────────────────────────
+async function apiFetch(url, opts = {}) {
+  const res  = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error || 'Request failed');
   return json;
@@ -45,27 +47,24 @@ async function apiFetch(url, options = {}) {
 
 // ── Load books ────────────────────────────────────────────────────────────────
 async function loadBooks() {
-  grid.innerHTML = '<div class="spinner"></div>';
-  const params = new URLSearchParams({
-    page: state.page, limit: state.limit,
-    ...(state.author && { author: state.author }),
-    ...(state.genre  && { genre:  state.genre  })
-  });
+  grid.innerHTML = '<div class="spinner-wrap"><div class="spinner"></div></div>';
+  const params = new URLSearchParams({ page: state.page, limit: state.limit });
+  if (state.author) params.set('author', state.author);
+  if (state.genre)  params.set('genre',  state.genre);
+
   try {
     const { data, pagination } = await apiFetch(`${API}?${params}`);
     state.totalPages = pagination.pages || 1;
-    renderStats(pagination.total, data);
+
+    statTotal.textContent = pagination.total;
+    statIn.textContent    = data.filter(b => b.inStock).length;
+    statOut.textContent   = data.filter(b => !b.inStock).length;
+
     renderGrid(data);
     renderPagination(pagination);
-  } catch (e) {
-    grid.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>${e.message}</p></div>`;
+  } catch (err) {
+    grid.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>${err.message}</p></div>`;
   }
-}
-
-// ── Render stats ──────────────────────────────────────────────────────────────
-function renderStats(total, books) {
-  totalEl.textContent   = total;
-  inStockEl.textContent = books.filter(b => b.inStock).length;
 }
 
 // ── Render grid ───────────────────────────────────────────────────────────────
@@ -80,38 +79,36 @@ function renderGrid(books) {
       <div class="book-author">by ${esc(b.author)}</div>
       <div class="book-meta">
         ${b.genre ? `<span class="badge badge-genre">${esc(b.genre)}</span>` : ''}
-        <span class="badge ${b.inStock ? 'badge-stock-in' : 'badge-stock-out'}">${b.inStock ? 'In Stock' : 'Out of Stock'}</span>
+        <span class="badge ${b.inStock ? 'badge-in' : 'badge-out'}">${b.inStock ? 'In Stock' : 'Out of Stock'}</span>
       </div>
       <div class="book-price">$${Number(b.price).toFixed(2)}</div>
       ${b.publishedDate ? `<div class="book-date">📅 ${new Date(b.publishedDate).toLocaleDateString()}</div>` : ''}
       <div class="card-actions">
-        <button class="btn-edit btn-sm" onclick="editBook('${b._id}')">✏️ Edit</button>
-        <button class="btn-danger btn-sm" onclick="deleteBook('${b._id}', '${esc(b.title)}')">🗑️ Delete</button>
+        <button class="btn btn-amber" onclick="editBook('${b._id}')">✏️ Edit</button>
+        <button class="btn btn-red"   onclick="deleteBook('${b._id}', '${esc(b.title)}')">🗑️ Delete</button>
       </div>
     </div>`).join('');
 }
 
 // ── Render pagination ─────────────────────────────────────────────────────────
 function renderPagination({ page, pages, total, limit }) {
-  if (pages <= 1) { paginationEl.innerHTML = ''; return; }
+  if (pages <= 1) { pagEl.innerHTML = ''; return; }
   const start = (page - 1) * limit + 1;
   const end   = Math.min(page * limit, total);
-  let html = `
-    <button onclick="changePage(${page - 1})" ${page === 1 ? 'disabled' : ''}>‹ Prev</button>`;
+  let html = `<button class="pg-btn" onclick="goPage(${page - 1})" ${page === 1 ? 'disabled' : ''}>‹ Prev</button>`;
   for (let i = 1; i <= pages; i++) {
     if (i === 1 || i === pages || Math.abs(i - page) <= 1) {
-      html += `<button class="${i === page ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+      html += `<button class="pg-btn ${i === page ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
     } else if (Math.abs(i - page) === 2) {
-      html += `<span style="color:var(--muted)">…</span>`;
+      html += `<span class="pg-info">…</span>`;
     }
   }
-  html += `
-    <button onclick="changePage(${page + 1})" ${page === pages ? 'disabled' : ''}>Next ›</button>
-    <span class="page-info">${start}–${end} of ${total}</span>`;
-  paginationEl.innerHTML = html;
+  html += `<button class="pg-btn" onclick="goPage(${page + 1})" ${page === pages ? 'disabled' : ''}>Next ›</button>
+           <span class="pg-info">${start}–${end} of ${total}</span>`;
+  pagEl.innerHTML = html;
 }
 
-function changePage(p) {
+function goPage(p) {
   if (p < 1 || p > state.totalPages) return;
   state.page = p;
   loadBooks();
@@ -132,13 +129,13 @@ function clearSearch() {
   loadBooks();
 }
 
-// ── CRUD ──────────────────────────────────────────────────────────────────────
+// ── Form submit ───────────────────────────────────────────────────────────────
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const body = {
     title:         form.title.value.trim(),
     author:        form.author.value.trim(),
-    genre:         form.genre.value.trim(),
+    genre:         form.genre.value.trim() || undefined,
     price:         parseFloat(form.price.value),
     publishedDate: form.publishedDate.value || undefined,
     inStock:       form.inStock.value === 'true'
@@ -146,23 +143,24 @@ form.addEventListener('submit', async (e) => {
   try {
     if (state.editId) {
       await apiFetch(`${API}/${state.editId}`, { method: 'PUT', body: JSON.stringify(body) });
-      showToast('Book updated successfully!');
+      showToast('Book updated!');
     } else {
       await apiFetch(API, { method: 'POST', body: JSON.stringify(body) });
-      showToast('Book added successfully!');
+      showToast('Book added!');
     }
     closeModal();
     loadBooks();
-  } catch (e) {
-    showToast(e.message, 'error');
+  } catch (err) {
+    showToast(err.message, 'error');
   }
 });
 
+// ── Edit / Delete ─────────────────────────────────────────────────────────────
 async function editBook(id) {
   try {
     const { data } = await apiFetch(`${API}/${id}`);
     openModal(data);
-  } catch (e) { showToast(e.message, 'error'); }
+  } catch (err) { showToast(err.message, 'error'); }
 }
 
 async function deleteBook(id, title) {
@@ -171,13 +169,13 @@ async function deleteBook(id, title) {
     await apiFetch(`${API}/${id}`, { method: 'DELETE' });
     showToast('Book deleted.');
     loadBooks();
-  } catch (e) { showToast(e.message, 'error'); }
+  } catch (err) { showToast(err.message, 'error'); }
 }
 
-// ── Utility ───────────────────────────────────────────────────────────────────
-function esc(str) {
-  return String(str ?? '').replace(/[&<>"']/g, c =>
-    ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+// ── Escape HTML ───────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g,
+    c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
