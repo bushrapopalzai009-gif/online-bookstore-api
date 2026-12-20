@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Areej Book Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="logo">📚 <span>Areej</span> Book Store</div>
+    <div class="subtitle">Online Bookstore Management</div>
+  </header>
+
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-label">Total Books</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statInStock">—</div>
+        <div class="stat-label">In Stock (this page)</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <input id="searchAuthor" type="text" placeholder="Search by author…" />
+      <input id="searchGenre"  type="text" placeholder="Search by genre…"  />
+      <button class="btn-primary" onclick="search()">🔍 Search</button>
+      <button class="btn-outline" onclick="clearSearch()">✕ Clear</button>
+    </div>
+
+    <!-- Header -->
+    <div class="section-header">
+      <h2>All Books</h2>
+      <button class="btn-primary" onclick="openModal()">+ Add Book</button>
+    </div>
+
+    <!-- Grid -->
+    <div class="books-grid" id="booksGrid"></div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="bookModal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()">×</button>
+      <h3 id="modalTitle">Add New Book</h3>
+      <form id="bookForm" autocomplete="off">
+        <div class="form-group">
+          <label>Title *</label>
+          <input name="title" type="text" placeholder="Book title" required />
+        </div>
+        <div class="form-group">
+          <label>Author *</label>
+          <input name="author" type="text" placeholder="Author name" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Genre</label>
+            <input name="genre" type="text" placeholder="e.g. Fiction" />
+          </div>
+          <div class="form-group">
+            <label>Price ($) *</label>
+            <input name="price" type="number" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Published Date</label>
+            <input name="publishedDate" type="date" />
+          </div>
+          <div class="form-group">
+            <label>In Stock</label>
+            <select name="inStock">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
