@@ -1,0 +1,18 @@
+{
+  "info": {
+    "name": "Online Bookstore Management API",
+    "description": "CRUD, search, and pagination examples. Set bookId after creating a book.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "bookId", "value": "paste-created-book-id-here" }
+  ],
+  "item": [
+    { "name": "List books (search and pagination)", "request": { "method": "GET", "url": "{{baseUrl}}/api/books?author=asimov&genre=science&page=1&limit=10" } },
+    { "name": "Get book by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+    { "name": "Create book", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Foundation\",\n  \"author\": \"Isaac Asimov\",\n  \"genre\": \"Science Fiction\",\n  \"price\": 12.99,\n  \"publishedDate\": \"1951-06-01\",\n  \"inStock\": true\n}" }, "url": "{{baseUrl}}/api/books" } },
+    { "name": "Update book", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Foundation (Updated)\",\n  \"author\": \"Isaac Asimov\",\n  \"genre\": \"Science Fiction\",\n  \"price\": 13.99,\n  \"inStock\": true\n}" }, "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+    { "name": "Delete book", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}" } }
+  ]
+}
