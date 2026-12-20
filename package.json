@@ -1,18 +1,27 @@
 {
-  "name": "online-bookstore-api",
+  "name": "areej-books-api",
   "version": "1.0.0",
-  "description": "RESTful API for managing an online bookstore catalog",
+  "description": "Simple MongoDB book management API for AREEJ BOOKS",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "vercel:dev": "vercel dev",
+    "seed": "node scripts/seedBooks.js"
   },
+  "keywords": [
+    "areej-books",
+    "express",
+    "mongodb",
+    "rest-api"
+  ],
+  "license": "MIT",
   "dependencies": {
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "mongoose": "^8.9.5"
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "mongoose": "^8.24.15"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.14"
   }
 }

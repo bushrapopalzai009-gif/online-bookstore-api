@@ -1,47 +1,70 @@
-# Online Bookstore Management API
+# AREEJ BOOKS — Book Management API
 
-REST API built with Node.js, Express, and MongoDB/Mongoose.
+A small REST API for managing books. It uses Express and Mongoose with MongoDB. It is designed to run locally or deploy from this repository to Vercel.
 
-## Setup
+## Run locally
 
-1. Install Node.js and npm if they are not installed.
-2. In this folder, run `npm install`.
-3. Set `MONGODB_URI` in `.env`. The included value uses local MongoDB at `mongodb://127.0.0.1:27017/online_bookstore`. For Atlas, replace it with your cluster URI and credentials; keep credentials private.
-4. Start MongoDB, then run `npm run dev` (auto-restarts with nodemon) or `npm start`.
-5. API base URL: `http://localhost:3000/api/books`.
+1. Install Node.js and MongoDB, then open this project folder in VS Code.
+2. In the terminal, run:
 
-## Book fields
+```powershell
+npm install
+Copy-Item .env.example .env
+```
 
-`title` (string, required), `author` (string, required), `genre` (string), `price` (number, required; >= 0), `publishedDate` (date), and `inStock` (boolean, defaults to `true`).
+3. Open `.env` and put your MongoDB connection string in `MONGODB_URI`. Do not commit `.env` or share its password.
+4. Optional: add the example books to that database:
 
-## Routes
+```powershell
+npm run seed
+```
 
-| Method | Path | Description |
+5. Start the API:
+
+```powershell
+npm run dev
+```
+
+It runs at **http://localhost:5100**. Open `/api/books` to see the JSON book list.
+
+If your editor launches a static preview on port 5500, stop it and use `npm run dev`; this project is an API and must run through Node/Express.
+
+## Deploy the API to Vercel
+
+1. Import this GitHub repository as a Vercel project. Use the repository root and select the Express framework preset. Vercel detects `server.js` as the Express app entry point; do not add a catch-all rewrite.
+2. Create a MongoDB Atlas database user with access only to the AREEJ BOOKS database.
+3. In Vercel project settings, add the environment variable `MONGODB_URI` with your Atlas connection string. Keep it in Vercel settings; never put the real value in GitHub.
+4. Allow the Vercel deployment to connect to Atlas. Atlas's Vercel integration explains the network setup; an allowlist containing only your computer's IP is not enough for Vercel.
+5. Deploy, then open `https://YOUR-VERCEL-DOMAIN/api/health` and `https://YOUR-VERCEL-DOMAIN/api/books`.
+
+Vercel's Express support runs the exported Express app from `server.js` as a function. Keep `MONGODB_URI` in Vercel's Production environment. See the [Vercel Express guide](https://vercel.com/docs/frameworks/backend/express) and the [MongoDB Atlas Vercel integration guide](https://www.mongodb.com/docs/atlas/reference/partner-integrations/vercel/).
+
+## API routes
+
+| Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/api/books` | List books, with pagination |
+| GET | `/api/books` | Get books; optional `author`, `genre`, `page`, and `limit` query parameters |
+| GET | `/api/books?q=robot&sort=price` | Search titles/authors; sorting: `newest`, `oldest`, `title`, `price`, `-price` |
 | GET | `/api/books/:id` | Get one book |
-| POST | `/api/books` | Create a book (201) |
-| PUT | `/api/books/:id` | Replace/update a book; title, author, and price required |
+| POST | `/api/books` | Add a book; title, author, and price are required |
+| PUT | `/api/books/:id` | Update a book; title, author, and price are required |
 | DELETE | `/api/books/:id` | Delete a book |
 
-List query parameters: `author`, `genre` (case-insensitive partial matches), `page` (default 1), `limit` (default 10, maximum 100). Example: `/api/books?author=asimov&genre=science&page=1&limit=10`.
+Example JSON for POST or PUT:
 
-### Example create request
-
-```http
-POST /api/books
-Content-Type: application/json
-
+```json
 {
-  "title": "Foundation",
-  "author": "Isaac Asimov",
-  "genre": "Science Fiction",
-  "price": 12.99,
-  "publishedDate": "1951-06-01",
+  "title": "The Wild Robot",
+  "author": "Peter Brown",
+  "genre": "Children",
+  "price": 1200,
+  "publishedDate": "2016-04-05",
   "inStock": true
 }
 ```
 
-Responses use JSON. List responses include `data` and `pagination`; single item responses include `data`. Errors use `{ "error": "..." }`. Invalid input/IDs return 400, missing books/routes return 404, and unexpected server/database errors return 500. Each request is logged with method, endpoint, and UTC timestamp.
+The API returns JSON. Create returns 201; successful reads, updates, and deletes return 200; invalid input returns 400; missing books/routes return 404.
 
-Import `postman_collection.json` into Postman. Set collection variable `baseUrl` to `http://localhost:3000`, then use the requests. Create a book first and copy its returned `_id` into the `bookId` variable to use the single-book, update, and delete requests.
+## Postman
+
+Import `Bookstore_API_Postman_Collection.json`. Its requests use `http://localhost:5100` and include the required CRUD operations, search, and pagination.

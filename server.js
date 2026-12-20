@@ -1,55 +1,76 @@
 require('dotenv').config();
+
 const express = require('express');
 const mongoose = require('mongoose');
-const path = require('path');
 const booksRouter = require('./routes/books');
 
 const app = express();
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+const PORT = process.env.PORT || 5100;
+let databaseConnection;
+
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
 app.use((req, res, next) => {
-  console.log(`${req.method} ${req.originalUrl} ${new Date().toISOString()}`);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('Cache-Control', 'no-store');
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
   next();
 });
-app.use('/api/books', booksRouter);
-app.use((req, res) => res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` }));
-app.use((err, req, res, next) => {
-  console.error(err);
-  if (err instanceof SyntaxError && err.status === 400 && 'body' in err)
-    return res.status(400).json({ error: 'Invalid JSON request body' });
-  if (err.name === 'ValidationError' || err.name === 'CastError')
-    return res.status(400).json({ error: err.message });
-  if (err.code === 11000)
-    return res.status(400).json({ error: 'A book with this value already exists' });
-  res.status(500).json({ error: 'Internal server error' });
+
+async function connectDatabase(req, res, next) {
+  if (mongoose.connection.readyState === 1) return next();
+
+  if (!process.env.MONGODB_URI) {
+    return res.status(503).json({ message: 'Set MONGODB_URI in the environment to connect MongoDB.' });
+  }
+
+  try {
+    if (!databaseConnection) {
+      databaseConnection = mongoose.connect(process.env.MONGODB_URI).catch((error) => {
+        databaseConnection = null;
+        throw error;
+      });
+    }
+    await databaseConnection;
+    next();
+  } catch (error) {
+    error.status = 503;
+    next(error);
+  }
+}
+
+app.get('/', (req, res) => {
+  res.sendFile(require('path').join(__dirname, 'public', 'index.html'));
 });
 
-// Connect to MongoDB (cached for serverless)
-let connected = false;
-async function connectDB() {
-  if (connected) return;
-  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set');
-  await mongoose.connect(process.env.MONGODB_URI);
-  connected = true;
+app.get('/api/health', (req, res) => {
+  res.json({ success: true, service: 'areej-books-api', database: mongoose.connection.readyState === 1 ? 'connected' : 'not-connected' });
+});
+
+app.get('/api', (req, res) => res.json({ name: 'AREEJ BOOKS API', version: '1.0.0', endpoints: ['/api/health', '/api/books'] }));
+
+app.use('/api/books', connectDatabase, booksRouter);
+
+app.use((req, res) => {
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+app.use((error, req, res, next) => {
+  console.error(error.message);
+  if (res.headersSent) return next(error);
+  const status = error.status || (error.type === 'entity.too.large' ? 413 : error.type === 'entity.parse.failed' ? 400 : error.name === 'ValidationError' || error.name === 'CastError' ? 400 : 500);
+  res.status(status).json({
+    success: false,
+    message: status === 500 ? 'A server or database error occurred.' : error.message
+  });
+});
+
+// Vercel runs the exported Express app. Locally, start the normal HTTP server.
+if (!process.env.VERCEL) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`AREEJ BOOKS API running at http://localhost:${PORT}`);
+  });
 }
 
-// Vercel: wrap every request to ensure DB is connected
-const handler = async (req, res) => {
-  try {
-    await connectDB();
-  } catch (err) {
-    console.error('DB connection error:', err.message);
-    return res.status(500).json({ error: 'Database connection failed' });
-  }
-  app(req, res);
-};
-
-// Local dev: start server normally
-if (process.env.NODE_ENV !== 'production') {
-  const port = process.env.PORT || 3000;
-  connectDB()
-    .then(() => app.listen(port, () => console.log(`Server listening on http://localhost:${port}`)))
-    .catch((err) => console.error('MongoDB connection failed:', err.message));
-}
-
-module.exports = handler;
+module.exports = app;

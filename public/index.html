@@ -1,115 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Areej Book Store</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f2ea"><meta name="description" content="Areej Books — a thoughtful little place for your next great read.">
+  <title>Areej Books — Find your next read</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#f5f2ea;--ink:#1d2d25;--green:#244d3b;--muted:#778078;--line:#deded4;--orange:#d7784c}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:auto;padding:0 32px}.brand{font:600 24px 'Playfair Display',serif;letter-spacing:-.6px}.brand span{color:var(--orange)}.navlinks{display:flex;align-items:center;gap:28px;color:#566158;font-size:13px}.navlinks .pill{background:var(--green);color:white;padding:11px 17px;border-radius:6px}.hero{position:relative;overflow:hidden;max-width:1200px;margin:auto;min-height:490px;border-radius:10px;background:#dce4d8;padding:84px 8%;display:flex;align-items:center}.hero:after{content:'BOOKS\A ARE\A DOORS';white-space:pre;position:absolute;right:7%;top:80px;font:700 clamp(68px,10vw,142px)/.78 'Playfair Display',serif;letter-spacing:-8px;color:#244d3b;opacity:.09;transform:rotate(-8deg)}.hero-copy{position:relative;z-index:1;max-width:550px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#50745e;font-weight:700}.hero h1{font:600 clamp(48px,7vw,82px)/.99 'Playfair Display',serif;letter-spacing:-3px;margin:20px 0}.hero p{max-width:430px;color:#5c6d60;line-height:1.8;font-size:15px}.hero-actions{display:flex;gap:12px;margin-top:28px}.button{border:0;border-radius:5px;padding:14px 20px;background:var(--green);color:white;font:600 13px 'DM Sans';cursor:pointer}.button.light{background:transparent;border:1px solid #78917c;color:var(--green)}.catalog{max-width:1200px;margin:68px auto;padding:0 32px}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.section-head h2{font:600 35px 'Playfair Display';margin:0}.section-head p{color:var(--muted);font-size:13px;margin:7px 0 0}.tools{display:flex;gap:10px}.tools input,.tools select{border:1px solid var(--line);background:#fbfaf6;padding:11px 13px;border-radius:5px;font:13px 'DM Sans';color:var(--ink)}.tools input{width:220px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.book{background:#fbfaf6;border:1px solid #e9e7df;border-radius:7px;overflow:hidden;transition:transform .2s,box-shadow .2s}.book:hover{transform:translateY(-4px);box-shadow:0 12px 30px #18332412}.cover{height:200px;display:grid;place-items:center;background:#e3e6dc;position:relative}.cover:before{content:'';height:132px;width:94px;background:var(--cover,#315b47);box-shadow:7px 7px 0 #243d3155;border-radius:2px;transform:rotate(-5deg)}.cover span{position:absolute;color:#fff;text-align:center;width:70px;font:600 13px/1.2 'Playfair Display';z-index:1}.bookbody{padding:16px}.genre{font-size:9px;text-transform:uppercase;letter-spacing:1.4px;color:#899084}.book h3{font:600 18px 'Playfair Display';margin:8px 0 4px}.author{font-size:12px;color:var(--muted)}.price{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:14px;font-weight:700}.stock{font-size:10px;color:#52815d;font-weight:500}.empty{grid-column:1/-1;padding:55px;text-align:center;color:var(--muted);background:#fbfaf6;border-radius:8px}.footer{border-top:1px solid var(--line);padding:25px 32px;color:#788078;font-size:11px}.footinner{max-width:1200px;margin:auto;display:flex;justify-content:space-between}.status{color:#568263}.status:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#70a47b;margin-right:7px}@media(max-width:800px){.hero{margin:0 16px;min-height:420px;padding:55px 28px}.nav{padding:0 20px}.navlinks a:not(.pill){display:none}.catalog{margin-top:48px;padding:0 18px}.grid{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.tools{margin-top:18px}.tools input{flex:1;width:auto}.cover{height:170px}}@media(max-width:430px){.grid{gap:10px}.cover{height:145px}.bookbody{padding:12px}.book h3{font-size:16px}.tools select{max-width:115px}.hero h1{font-size:51px}.footinner{gap:14px;flex-wrap:wrap}}
+  </style>
 </head>
 <body>
-
-  <!-- HEADER -->
-  <header class="site-header">
-    <div class="header-logo">📚 <span>Areej</span> Book Store</div>
-    <div class="header-sub">Online Bookstore Management</div>
-  </header>
-
-  <div class="container">
-
-    <!-- STATS -->
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-value" id="statTotal">—</div>
-        <div class="stat-label">Total Books</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statInStock">—</div>
-        <div class="stat-label">In Stock</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statOutStock">—</div>
-        <div class="stat-label">Out of Stock</div>
-      </div>
-    </div>
-
-    <!-- TOOLBAR -->
-    <div class="toolbar">
-      <input id="searchAuthor" type="text" placeholder="🔍  Search by author…" />
-      <input id="searchGenre"  type="text" placeholder="🔍  Search by genre…" />
-      <button class="btn btn-skin"  onclick="search()">Search</button>
-      <button class="btn btn-ghost" onclick="clearSearch()">Clear</button>
-    </div>
-
-    <!-- SECTION HEADER -->
-    <div class="section-head">
-      <h2>All Books</h2>
-      <button class="btn btn-skin" onclick="openModal()">+ Add Book</button>
-    </div>
-
-    <!-- GRID -->
-    <div class="books-grid" id="booksGrid">
-      <div class="spinner-wrap"><div class="spinner"></div></div>
-    </div>
-
-    <!-- PAGINATION -->
-    <div class="pagination" id="pagination"></div>
-
-  </div>
-
-  <!-- MODAL -->
-  <div class="overlay" id="overlay">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal()">&#x2715;</button>
-      <div class="modal-title" id="modalTitle">Add New Book</div>
-      <form id="bookForm" autocomplete="off" novalidate>
-
-        <div class="field">
-          <label>Title *</label>
-          <input name="title" type="text" placeholder="Book title" required />
-        </div>
-
-        <div class="field">
-          <label>Author *</label>
-          <input name="author" type="text" placeholder="Author name" required />
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label>Genre</label>
-            <input name="genre" type="text" placeholder="e.g. Fiction" />
-          </div>
-          <div class="field">
-            <label>Price ($) *</label>
-            <input name="price" type="number" min="0" step="0.01" placeholder="0.00" required />
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label>Published Date</label>
-            <input name="publishedDate" type="date" />
-          </div>
-          <div class="field">
-            <label>In Stock</label>
-            <select name="inStock">
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-footer">
-          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-          <button type="submit" class="btn btn-skin">Save Book</button>
-        </div>
-
-      </form>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div class="toast" id="toast"></div>
-
-  <script src="app.js"></script>
+  <header class="nav"><a class="brand" href="/">areej<span>.</span>books</a><nav class="navlinks"><a href="#catalog">Discover</a><a href="#about">Our story</a><a class="pill" href="/api/health">API status ↗</a></nav></header>
+  <main>
+    <section class="hero" id="about"><div class="hero-copy"><div class="eyebrow">A little room for big ideas</div><h1>Find a story<br>that stays.</h1><p>Carefully picked books for curious minds, quiet afternoons, and the journeys in between. Your next favourite is waiting here.</p><div class="hero-actions"><a class="button" href="#catalog">Explore the collection ↓</a><a class="button light" href="/api/books">View API</a></div></div></section>
+    <section class="catalog" id="catalog"><div class="section-head"><div><h2>Reader favourites</h2><p id="caption">A few good places to begin.</p></div><div class="tools"><input id="search" type="search" placeholder="Search books or authors…" aria-label="Search books"><select id="sort" aria-label="Sort books"><option value="newest">Recently added</option><option value="title">Title A–Z</option><option value="price">Price: low to high</option><option value="-price">Price: high to low</option></select></div></div><div class="grid" id="books"><div class="empty">Loading the shelves…</div></div></section>
+  </main>
+  <footer class="footer"><div class="footinner"><span>© 2026 Areej Books · Made for the love of reading</span><span class="status" id="status">Connecting to the catalogue</span></div></footer>
+  <script>
+    const grid=document.querySelector('#books'),search=document.querySelector('#search'),sort=document.querySelector('#sort'),caption=document.querySelector('#caption'),status=document.querySelector('#status');let timer;
+    const colors=['#315b47','#a65b48','#536579','#80714f','#6b526d','#3d6a70'];
+    function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    async function load(){grid.innerHTML='<div class="empty">Finding your next read…</div>';const params=new URLSearchParams({limit:'12',sort:sort.value});if(search.value.trim())params.set('q',search.value.trim());try{const response=await fetch('/api/books?'+params);if(!response.ok)throw Error();const result=await response.json();const books=result.data||[];caption.textContent=`${result.pagination.total} books to explore.`;status.textContent='Catalogue is online';grid.innerHTML=books.length?books.map((b,i)=>`<article class="book"><div class="cover" style="--cover:${colors[i%colors.length]}"><span>${escapeHtml(b.title)}</span></div><div class="bookbody"><div class="genre">${escapeHtml(b.genre||'A good read')}</div><h3>${escapeHtml(b.title)}</h3><div class="author">by ${escapeHtml(b.author)}</div><div class="price"><span>${Number(b.price).toLocaleString()} PKR</span><span class="stock">${b.inStock?'● In stock':'Currently away'}</span></div></div></article>`).join(''):'<div class="empty">No books found. Try another search.</div>'}catch{grid.innerHTML='<div class="empty">The catalogue could not connect. Check that MONGODB_URI is set and the database is reachable.</div>';caption.textContent='We had trouble opening the shelves.';status.textContent='Catalogue unavailable'}}
+    search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,250)});sort.addEventListener('change',load);load();
+  </script>
 </body>
 </html>
