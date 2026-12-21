@@ -29,6 +29,10 @@ It runs at **http://localhost:5100**. Open `/api/books` to see the JSON book lis
 
 If your editor launches a static preview on port 5500, stop it and use `npm run dev`; this project is an API and must run through Node/Express.
 
+## GitHub Pages storefront
+
+The `public` folder is published by the GitHub Actions workflow in `.github/workflows/deploy-pages.yml`. In the repository, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source. After the workflow completes, GitHub shows the storefront URL in **Settings → Pages** (typically `https://bushrapopalzai009-gif.github.io/online-bookstore-api/`). GitHub Pages hosts the static storefront only; its sample catalogue and added books are stored in each visitor's browser. The MongoDB-backed API runs locally or on a Node.js host.
+
 ## Deploy the API to Vercel
 
 1. Import this GitHub repository as a Vercel project. Use the repository root and select the Express framework preset. Vercel detects `server.js` as the Express app entry point; do not add a catch-all rewrite.
